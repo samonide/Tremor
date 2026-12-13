@@ -6,7 +6,10 @@
 
 **Real-time 3D tectonic globe, 2D archival map, and continuous 3-channel ink seismograph powered by live USGS telemetry.**
 
+[**Live Demo on GitHub Pages →**](https://samonide.github.io/Tremor/)
+
 [![CI](https://github.com/samonide/Tremor/actions/workflows/ci.yml/badge.svg)](https://github.com/samonide/Tremor/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages](https://github.com/samonide/Tremor/actions/workflows/pages.yml/badge.svg)](https://github.com/samonide/Tremor/actions/workflows/pages.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
