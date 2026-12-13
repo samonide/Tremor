@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  --font-serif: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --surface-bg: #F3F5F8;
+  --surface-panel: rgba(246, 248, 251, 0.95);
+  --surface-panel-solid: #EBEEF3;
+  --surface-hover: rgba(15, 23, 42, 0.06);
+  --surface-active: #0B0F17;
+  --surface-active-ink: #FFFFFF;
+  --ink-primary: #0B0F17;
+  --ink-secondary: #3E4859;
+  --ink-muted: #5C677A;
+  --hairline: rgba(15, 23, 42, 0.13);
+  --hairline-strong: rgba(15, 23, 42, 0.25);
+  --vermilion: #D93829;
+  --vermilion-text: #B8291C;
+  --ochre: #B4691E;
+  --cobalt: #2563A8;
+  --accent-ice: #1D4ED8;
+}
+
+.dark {
+  --surface-bg: #06080D;
+  --surface-panel: rgba(10, 13, 20, 0.94);
+  --surface-panel-solid: #0C1018;
+  --surface-hover: rgba(240, 246, 255, 0.09);
+  --surface-active: #FFFFFF;
+  --surface-active-ink: #06080D;
+  --ink-primary: #F7F9FC;
+  --ink-secondary: #B4C0D2;
+  --ink-muted: #7F8EA6;
+  --hairline: rgba(226, 236, 252, 0.12);
+  --hairline-strong: rgba(226, 236, 252, 0.24);
+  --vermilion: #FF4B3A;
+  --vermilion-text: #FF6E60;
+  --ochre: #F0A34A;
+  --cobalt: #58B4FF;
+  --accent-ice: #7CC4FA;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--surface-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.tabular-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ledger-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ledger-scroll::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+}
+
+.ledger-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
