@@ -39,6 +39,13 @@ jobs:
       - name: Build production bundle
         run: bun run build
 
+      - name: Upload build output for smoke check
+        uses: actions/upload-artifact@v4
+        with:
+          name: tremor-pages-dist
+          path: dist/
+          retention-days: 14
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
@@ -58,3 +65,68 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Download built assets for smoke check
+        uses: actions/download-artifact@v4
+        with:
+          name: tremor-pages-dist
+          path: dist
+
+      - name: Smoke check live Pages assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}/"
+
+          check() {
+            local html asset path plain plain_size tmp
+            html="$(curl -fsS --compressed "$base")"
+            mapfile -t assets < <(
+              printf '%s' "$html" |
+                grep -oE '\./[^"'"'"' ]+\.(css|js)' |
+                sort -u
+            )
+            if [ "${#assets[@]}" -eq 0 ]; then
+              echo "No CSS/JS assets found in live index.html" >&2
+              return 1
+            fi
+            for asset in "${assets[@]}"; do
+              path="${asset#./}"
+              # Plain request: the identity-encoding CDN variant served 0 bytes in the incident.
+              plain="$(mktemp)"
+              curl -fsS -o "$plain" "${base}${path}"
+              plain_size="$(wc -c < "$plain" | tr -d ' ')"
+              if [ "$plain_size" -eq 0 ]; then
+                echo "Empty plain response for ${path}" >&2
+                rm -f "$plain"
+                return 1
+              fi
+              if ! cmp -s "$plain" "dist/${path}"; then
+                echo "Plain asset ${path} differs from dist/${path}" >&2
+                rm -f "$plain"
+                return 1
+              fi
+              rm -f "$plain"
+              # Compressed request: decoded body must match the built file byte-for-byte.
+              tmp="$(mktemp)"
+              curl -fsS --compressed -o "$tmp" "${base}${path}"
+              if ! cmp -s "$tmp" "dist/${path}"; then
+                echo "Compressed asset ${path} differs from dist/${path}" >&2
+                rm -f "$tmp"
+                return 1
+              fi
+              rm -f "$tmp"
+              echo "OK ${path} (plain ${plain_size} bytes, compressed matches dist)"
+            done
+          }
+
+          for attempt in 1 2 3 4 5 6; do
+            if check; then exit 0; fi
+            if [ "$attempt" -lt 6 ]; then
+              echo "Smoke check attempt ${attempt} failed; retrying in 10s" >&2
+              sleep 10
+            fi
+          done
+          echo "Smoke check failed after retries" >&2
+          exit 1

@@ -6,6 +6,11 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     base: './',
+    build: {
+      assetsDir: process.env.GITHUB_RUN_ID
+        ? `assets-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT ?? '0'}`
+        : 'assets-local',
+    },
     plugins: [
       react(),
       tailwindcss(),
