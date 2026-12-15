@@ -7,7 +7,9 @@ export default defineConfig(() => {
   return {
     base: './',
     build: {
-      assetsDir: `assets-${process.env.GITHUB_RUN_ID ?? 'local'}`,
+      assetsDir: process.env.GITHUB_RUN_ID
+        ? `assets-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT ?? '0'}`
+        : 'assets-local',
     },
     plugins: [
       react(),
