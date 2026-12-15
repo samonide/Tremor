@@ -44,6 +44,7 @@ jobs:
         with:
           name: tremor-pages-dist
           path: dist/
+          retention-days: 14
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -83,7 +84,7 @@ jobs:
             html="$(curl -fsS --compressed "$base")"
             mapfile -t assets < <(
               printf '%s' "$html" |
-                grep -oE '\./assets/[^"'"'"' ]+\.(css|js)' |
+                grep -oE '\./[^"'"'"' ]+\.(css|js)' |
                 sort -u
             )
             if [ "${#assets[@]}" -eq 0 ]; then
@@ -96,16 +97,22 @@ jobs:
               plain="$(mktemp)"
               curl -fsS -o "$plain" "${base}${path}"
               plain_size="$(wc -c < "$plain" | tr -d ' ')"
-              rm -f "$plain"
               if [ "$plain_size" -eq 0 ]; then
                 echo "Empty plain response for ${path}" >&2
+                rm -f "$plain"
                 return 1
               fi
+              if ! cmp -s "$plain" "dist/${path}"; then
+                echo "Plain asset ${path} differs from dist/${path}" >&2
+                rm -f "$plain"
+                return 1
+              fi
+              rm -f "$plain"
               # Compressed request: decoded body must match the built file byte-for-byte.
               tmp="$(mktemp)"
               curl -fsS --compressed -o "$tmp" "${base}${path}"
               if ! cmp -s "$tmp" "dist/${path}"; then
-                echo "Live asset ${path} differs from dist/${path}" >&2
+                echo "Compressed asset ${path} differs from dist/${path}" >&2
                 rm -f "$tmp"
                 return 1
               fi
